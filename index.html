@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Build Day Project</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        
+            background-color: #e3f2fd;
+            min-height: 100vh;
+            margin: 0;
+            color: #37474f;
+        }
+
+        .container {
+         
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        
+            border: 1px solid #bbdefb;
+        }
+
+        h1 {
+           
+            color: #1565c0;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        p.subtitle {
+            color: #78909c;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 15px 25px;
+            margin: 10px 0px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        button:active {
+            transform: translateY(1px);
+            box-shadow: none;
+        }
+
+        #enableButton {
+            background-color: #1976d2;
+            color: #ffffff;
+        }
+
+        #enableButton:hover:not([disabled]) {
+            background-color: #1565c0;
+        }
+
+        
+        #sendButton {
+            background-color: #0097a7;
+            color: #ffffff;
+        }
+
+        #sendButton:hover:not([disabled]) {
+            background-color: #00838f;
+        }
+
+        button:disabled {
+            background-color: #cfd8dc;
+            cursor: not-allowed;
+            color: #90a4ae;
+            box-shadow: none;
+        }
+
+        .statusMessage {
+            margin-top: 25px;
+            font-size: 14px;
+            font-weight: 500;
+            min-height: 24px;
+           
+            background-color: #f5f7fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #eceff1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Notification Clicker</h1>
+        <p class="subtitle">Manage your browser alerts</p>
+        
+        <button id="enableButton">Enable Notifications</button>
+        <button id="sendButton" disabled>Send Notification</button>
+        
+        <p class="statusMessage" id="status"></p>
+    </div>
+
+    <script>
+        const enableButton = document.getElementById('enableButton');
+        const sendButton = document.getElementById('sendButton');
+        const statusMessage = document.getElementById('status');
+
+        function updateStatus(message, color='#455a64') {
+            statusMessage.textContent = message;
+            statusMessage.style.color = color;
+        }
+
+        if('Notification' in window) {
+            if(Notification.permission === 'granted') {
+                
+                updateStatus('Notifications are already enabled.', '#2e7d32');
+                enableButton.disabled = true;
+                enableButton.textContent = "Enabled";
+                sendButton.disabled = false;
+            } else if(Notification.permission === 'denied') {
+                
+                updateStatus('Notifications denied. Check browser settings.', '#c62828');
+                enableButton.disabled = true;
+                sendButton.disabled = true;
+            } else {
+                
+                updateStatus("Click 'Enable Notifications' to get started.", '#455a64');
+                enableButton.disabled = false;
+                sendButton.disabled = true;
+            }
+        } else {
+            updateStatus('This browser does not support notifications.', '#c62828');
+            enableButton.disabled = true;
+            sendButton.disabled = true;
+        }
+
+        enableButton.addEventListener('click', function() {
+            Notification.requestPermission().then(function(permission) {
+                if(permission === 'granted') {  
+                    updateStatus('Notifications have been enabled!', '#2e7d32');
+                    enableButton.disabled = true;
+                    enableButton.textContent = "Enabled";
+                    sendButton.disabled = false;
+                } else if(permission === 'denied') {
+                    updateStatus('Notifications have been denied.', '#c62828');
+                    enableButton.disabled = true;
+                    sendButton.disabled = true;
+                } else {
+                    updateStatus("Notifications permission request was dismissed.", '#ef6c00');
+                    sendButton.disabled = true;
+                }
+            });
+        });
+
+        sendButton.addEventListener('click', function() {
+            if(Notification.permission === 'granted') {
+                const notification = new Notification('Hello!', {
+                    body: 'Hey there! Hope you are having a great day!',
+                    icon: 'https://cdn-icons-png.flaticon.com/512/3602/3602145.png'
+                });
+
+                notification.onclick = function() {  
+                    window.focus();
+                    this.close();
+                }
+            
+                updateStatus('Notification sent successfully!', '#00695c');
+            } else {
+                updateStatus('Notifications are not enabled.', '#c62828');
+            }
+        });
+    </script>
+</body>
+</html>
